@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { IFormattedMarketCoin } from '../../interfaces'
 import { fetchMarketCurrencies } from '../../http/index'
+import { IFormattedMarketCoin } from '../../interfaces'
 
 function useMarketCoins() {
   const result = useQuery<IFormattedMarketCoin[]>({

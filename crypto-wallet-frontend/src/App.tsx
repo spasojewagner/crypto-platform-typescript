@@ -1,19 +1,19 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import React, { useEffect, useState, useCallback } from 'react';
-import { Footer, NavBar, Welcome, Markets } from './components';
-import Wallet from './components/market-pages/Wallet';
-import Community from './components/market-pages/Community';
-import { Analytics } from './components/market-pages/Analytics';
-import { Profile } from './components/Profile';
-import TradeApp from './components/trade2/TradeApp';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Navigate, Route, BrowserRouter as Router, Routes } from 'react-router-dom';
+import { Footer, Markets, NavBar, Welcome } from './components';
 import Auth from './components/Auth';
-import { useAuthStore } from './store/useAuthStore';
-import TeamsAndServices from './components/teams-and-services/TeamsAndServices';
+import ChatBot from './components/chatbot/ChatBot';
+import { Analytics } from './components/market-pages/Analytics';
+import Community from './components/market-pages/Community';
+import Wallet from './components/market-pages/Wallet';
+import { Profile } from './components/Profile';
+import AnnouncementCenter from './components/teams-and-services/AnnouncementCenter';
 import HelpCenter from './components/teams-and-services/HelpCenter';
 import PrivacyNotice from './components/teams-and-services/PrivacyNotice';
 import ServiceAgreement from './components/teams-and-services/ServiceAgreement';
-import AnnouncementCenter from './components/teams-and-services/AnnouncementCenter';
-import ChatBot from './components/chatbot/ChatBot';
+import TeamsAndServices from './components/teams-and-services/TeamsAndServices';
+import TradeApp from './components/trade2/TradeApp';
+import { useAuthStore } from './store/useAuthStore';
 
 // Full-screen Loader component
 const Loader: React.FC = () => (

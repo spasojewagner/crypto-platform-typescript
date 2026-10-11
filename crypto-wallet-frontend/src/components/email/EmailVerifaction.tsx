@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import { AlertCircle, CheckCircle, Clock, Mail, RefreshCw, Shield } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
 import { useAuthStore } from '../../store/useAuthStore';
-import { Mail, Shield, CheckCircle, AlertCircle, Clock, RefreshCw } from 'lucide-react';
 
 export const EmailVerification: React.FC = () => {
   const [verificationCode, setVerificationCode] = useState('');

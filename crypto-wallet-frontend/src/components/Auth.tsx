@@ -1,10 +1,10 @@
 /* src/pages/Auth.tsx */
-import  { useState, FC, useEffect } from 'react';
-import Register from '../components/auth/Register';
-import Login from '../components/auth/Login';
-import { useAuthStore } from '../store/useAuthStore';
+import { FC, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import img1 from '../assets/images/pozadina1.png'
+import img1 from '../assets/images/pozadina1.png';
+import Login from '../components/auth/Login';
+import Register from '../components/auth/Register';
+import { useAuthStore } from '../store/useAuthStore';
 
 const Auth: FC = () => {
   const [isRegister, setRegister] = useState(false);

@@ -1,10 +1,10 @@
 
 
-import Sidebar2 from '../../cryptowallet2/SideBar2.tsx';
-import StatsCards from '../../cryptowallet2/Overview/StatsCards.tsx';
-import Chart from '../../cryptowallet2/Overview/Chart.tsx';
 import BalanceCard from '../../cryptowallet2/Overview/BalanceCard.tsx';
 import BuySellPanel from '../../cryptowallet2/Overview/BuySellPanel.tsx';
+import Chart from '../../cryptowallet2/Overview/Chart.tsx';
+import StatsCards from '../../cryptowallet2/Overview/StatsCards.tsx';
+import Sidebar2 from '../../cryptowallet2/SideBar2.tsx';
 
 export default function Overview() {
   return (

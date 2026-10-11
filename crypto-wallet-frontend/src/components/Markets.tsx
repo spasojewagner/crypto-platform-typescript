@@ -1,11 +1,11 @@
 import React from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom';
 import Sidebar2 from '../cryptowallet2/SideBar2';
-import Wallet from './market-pages/Wallet';
-import Overview from './market-pages/Overview';
-import Community from './market-pages/Community';
-import { Analytics } from './market-pages/Analytics';
 import ChatBot from './chatbot/ChatBot';
+import { Analytics } from './market-pages/Analytics';
+import Community from './market-pages/Community';
+import Overview from './market-pages/Overview';
+import Wallet from './market-pages/Wallet';
 import TradeApp from './trade2/TradeApp';
 
 

@@ -1,5 +1,5 @@
-import WalletDashBoard from '../../cryptowallet2/WalletInMarket/WalletDashBoard';
 import Sidebar2 from '../../cryptowallet2/SideBar2';
+import WalletDashBoard from '../../cryptowallet2/WalletInMarket/WalletDashBoard';
 import WalletUser from '../../cryptowallet2/WalletInMarket/WalletUser';
 
 export default function Wallet() {

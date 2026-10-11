@@ -1,10 +1,10 @@
 // index.tsx
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
+import { Toaster } from 'react-hot-toast'
 import App from './App.tsx'
 import './index.css'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { Toaster } from 'react-hot-toast'
 
 // 1. Dodaj defaultOptions kod inicijalizacije QueryClient-a:
 const queryClient = new QueryClient({

@@ -1,6 +1,7 @@
 import { io } from 'socket.io-client'
+import { API_URL } from './config'
 
-const SOCKET_URL = 'http://localhost:4000'
+const SOCKET_URL = API_URL || undefined // undefined = same origin
 console.log('Povezivanje na socket server:', SOCKET_URL)
 
 const socket = io(SOCKET_URL, {

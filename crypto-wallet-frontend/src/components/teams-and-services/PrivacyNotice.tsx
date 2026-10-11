@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ChevronDown, ChevronUp, ArrowLeft, Shield, Eye, Users, Globe, Lock, FileText, AlertCircle, Scale, Settings } from 'lucide-react';
+import { AlertCircle, ChevronDown, ChevronUp, Eye, FileText, Globe, Lock, Scale, Settings, Shield, Users } from 'lucide-react';
+import { useState } from 'react';
 
 const PrivacyNotice = () => {
   const [openSections, setOpenSections] = useState<Record<number, boolean>>({});

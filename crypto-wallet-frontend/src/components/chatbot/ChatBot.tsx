@@ -1,9 +1,11 @@
 // components/ChatBot.tsx
+import axios from "axios";
 import React, { useEffect, useRef, useState } from "react";
+import { axiosInstance } from "../../http";
+import Sidebar2 from "../../cryptowallet2/SideBar2";
 import ChatBotIcon from "./ChatBotIcon";
 import ChatForm from "./ChatForm";
 import ChatMessage from "./ChatMessage";
-import Sidebar2 from "../../cryptowallet2/SideBar2";
 
 // Tipovi
 export interface ChatMessage {
@@ -19,20 +21,6 @@ export interface ChatFormProps {
 
 export interface ChatMessageProps {
   chat: ChatMessage;
-}
-
-// Tip za Gemini API response
-interface GeminiResponse {
-  candidates: Array<{
-    content: {
-      parts: Array<{
-        text: string;
-      }>;
-    };
-  }>;
-  error?: {
-    message: string;
-  };
 }
 
 const ChatBot: React.FC = () => {
@@ -54,53 +42,23 @@ const ChatBot: React.FC = () => {
     };
 
     try {
-      // Formatiranje istorije chata za Gemini API
-      const formattedHistory = history.map(({ role, text }) => ({
-        role,
-        parts: [{ text }]
-      }));
+      // The server talks to Gemini; the API key never reaches the browser.
+      const { data } = await axiosInstance.post<{ text: string }>("api/chat", {
+        messages: history.filter(m => m.text !== "Thinking..."),
+      });
 
-      const requestOptions: RequestInit = {
-        method: "POST",
-        headers: { 
-          "Content-Type": "application/json" 
-        },
-        body: JSON.stringify({ 
-          contents: formattedHistory 
-        })
-      };
-
-      // API poziv
-      const response = await fetch(import.meta.env.VITE_API_URL, requestOptions);
-      
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const data: GeminiResponse = await response.json();
-      
-      if (data.error) {
-        throw new Error(data.error.message || "API error occurred");
-      }
-
-      // Proveri da li postoji odgovor
-      if (!data.candidates || !data.candidates[0] || !data.candidates[0].content) {
-        throw new Error("Invalid response format from API");
-      }
-
-      // Izvuci tekst odgovora
-      const apiResponseText = data.candidates[0].content.parts[0].text
+      const apiResponseText = data.text
         .replace(/\*\*(.*?)\*\*/g, "$1")  // Uklanjanje markdown bold (**text**)
         .trim();
-      
+
       updateHistory(apiResponseText);
 
     } catch (error) {
       console.error("Error generating bot response:", error);
       
       // Prikaži error poruku korisniku
-      const errorMessage = error instanceof Error 
-        ? `Greška: ${error.message}` 
+      const errorMessage = axios.isAxiosError(error) && error.response?.data?.error
+        ? error.response.data.error
         : "Došlo je do neočekivane greške. Molimo pokušajte ponovo.";
       
       updateHistory(errorMessage);

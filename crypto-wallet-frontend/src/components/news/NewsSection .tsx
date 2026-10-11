@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { axiosInstance } from '../../http';
 
 interface NewsItem {
   date: string;
@@ -14,11 +15,8 @@ const NewsSection = () => {
   useEffect(() => {
     const fetchNews = async () => {
       try {
-        const apiKey = 'REMOVED_NEWSDATA_KEY';
-        const response = await fetch(
-          `https://newsdata.io/api/1/news?apikey=${apiKey}&category=business&language=en&q=crypto`
-        );
-        const data = await response.json();
+        // Fetched through our API, which holds the newsdata.io key and caches the result.
+        const { data } = await axiosInstance.get('api/news');
         const formattedNews: NewsItem[] = data.results.map((item: any) => ({
           date: new Date(item.pubDate).toLocaleDateString('en-US', {
             month: 'numeric',

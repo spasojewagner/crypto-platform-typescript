@@ -1,5 +1,5 @@
 import React from 'react';
-import { FaChartBar, FaShoppingCart, FaWallet, FaChartLine, FaUsers, FaEnvelope, FaCog, FaSignOutAlt } from 'react-icons/fa';
+import { FaChartBar, FaChartLine, FaCog, FaEnvelope, FaShoppingCart, FaSignOutAlt, FaUsers, FaWallet } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 
 const Sidebar2: React.FC = () => {

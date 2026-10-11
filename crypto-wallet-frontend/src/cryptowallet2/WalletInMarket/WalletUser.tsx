@@ -1,4 +1,4 @@
-import  { useState } from "react";
+import { useState } from "react";
 import { FaArrowUp } from "react-icons/fa";
 const coins = [
   { label: "Tether(USDT)", value: "USDT" },

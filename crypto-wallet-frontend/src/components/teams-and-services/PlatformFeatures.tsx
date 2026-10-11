@@ -1,21 +1,20 @@
-import React from 'react';
-import { 
-  Zap, 
-  Lock, 
-  FileText, 
-  AlertTriangle, 
-  TrendingUp, 
-  Shield, 
-  Clock, 
-  Globe, 
-  BarChart3, 
-  Smartphone, 
-  Headphones, 
-  Database,
-  Eye,
-  Settings,
-  CreditCard,
-  Users
+import {
+    AlertTriangle,
+    BarChart3,
+    Clock,
+    CreditCard,
+    Database,
+    Eye,
+    FileText,
+    Globe,
+    Headphones,
+    Lock,
+    Settings,
+    Shield,
+    Smartphone,
+    TrendingUp,
+    Users,
+    Zap
 } from 'lucide-react';
 
 const PlatformFeatures = () => {

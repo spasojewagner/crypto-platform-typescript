@@ -1,8 +1,8 @@
-import React, { useState, FC } from "react";
-import { useAuthStore } from '../../store/useAuthStore';
 import { useSnackbar } from "notistack";
-import { useNavigate } from "react-router-dom";
+import React, { FC, useState } from "react";
 import { RiLoader3Fill } from "react-icons/ri";
+import { useNavigate } from "react-router-dom";
+import { useAuthStore } from '../../store/useAuthStore';
 
 const Login: FC = () => {
   const [formData, setFormData] = useState({

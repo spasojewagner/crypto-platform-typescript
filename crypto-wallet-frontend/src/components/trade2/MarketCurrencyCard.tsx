@@ -1,6 +1,6 @@
-import PriceChange24h from './PriceChange24h'
-import CardChart from './CardChart'
 import { useGlobalStore } from '../../store/useGlobalStore'
+import CardChart from './CardChart'
+import PriceChange24h from './PriceChange24h'
 
 type Props = {
     id: string

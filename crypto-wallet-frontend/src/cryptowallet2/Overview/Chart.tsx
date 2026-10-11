@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
 import axios from 'axios'
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
+import { API_URL } from '../../http/config'
 import moment from 'moment'
+import { useEffect, useState } from 'react'
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
 interface USDTChartProps {
   className?: string
@@ -27,7 +28,7 @@ const USDTChart: React.FC<USDTChartProps> = ({ className = '' }) => {
       
       try {
         // Koristeći CoinGecko proxy sa backend-a
-        const response = await axios.get('http://localhost:4000/api/coins/tether/market_chart', {
+        const response = await axios.get(`${API_URL}/api/coins/tether/market_chart`, {
           params: {
             vs_currency: 'usd',
             days: 7,

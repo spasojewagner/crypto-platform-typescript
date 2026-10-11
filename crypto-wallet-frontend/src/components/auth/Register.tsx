@@ -1,13 +1,13 @@
-import React, { useState, FC } from 'react';
 import { useSnackbar } from 'notistack';
-import { useAuthStore } from '../../store/useAuthStore';
+import React, { FC, useState } from 'react';
 import { RiLoader3Fill } from 'react-icons/ri';
+import { useAuthStore } from '../../store/useAuthStore';
 
 interface RegisterProps {
   setRegister: (value: boolean) => void;
 }
 
-const Register: FC<RegisterProps> = ({ setRegister }) => {
+const Register: FC<RegisterProps> = () => {
   const { enqueueSnackbar } = useSnackbar();
 
   // State za formu

@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { FiBarChart2, FiMoreVertical } from 'react-icons/fi';
-import {create} from 'zustand';
+import { create } from 'zustand';
 import Sidebar2 from '../../cryptowallet2/SideBar2';
 
 // Define the shape of our crypto data

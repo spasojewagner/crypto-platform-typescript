@@ -1,6 +1,6 @@
 // src/utils/binanceSocket.ts
-import { useEffect, useRef } from 'react'
-import { useGlobalStore } from '../store/useGlobalStore'
+import { useEffect } from 'react';
+import { useGlobalStore } from '../store/useGlobalStore';
 
 // Mapiranje CoinGecko ID-jeva na Binance simbole
 export const coinToBinanceSymbol: Record<string, string> = {
@@ -183,9 +183,6 @@ export class BinanceWebSocketManager {
 export function useBinanceWebSocket(coinId: string): number | null {
   const updateRealtimePrice = useGlobalStore((state) => state.updateRealtimePrice)
   const realtimeData = useGlobalStore((state) => state.realtimeData)
-  
-  // Referenca za praćenje poslednjeg vremena ažuriranja
-  const lastUpdateRef = useRef<number>(0);
   
   useEffect(() => {
     // Jedinstveni ID za ovaj hook

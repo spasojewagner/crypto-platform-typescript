@@ -1,5 +1,5 @@
-import React, { useState, FC } from 'react';
-import { ChevronDown, ChevronUp, ArrowLeft } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
+import { FC, useState } from 'react';
 
 interface FAQItem {
   question: string;

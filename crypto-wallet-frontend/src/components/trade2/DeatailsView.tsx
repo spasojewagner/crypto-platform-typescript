@@ -1,10 +1,10 @@
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { coinToBinanceSymbol, useBinanceWebSocket } from '../../http/binanceSocket'
+import { useGlobalStore } from '../../store/useGlobalStore'
+import useCoinDetails from '../queries/useCoinDetails'
+import useMarketChart from '../queries/useMarketChart'
 import MarketChart from './MarketChart'
 import PriceChange24h from './PriceChange24h'
-import useMarketChart from '../queries/useMarketChart'
-import useCoinDetails from '../queries/useCoinDetails'
-import { useGlobalStore } from '../../store/useGlobalStore'
-import { useBinanceWebSocket, coinToBinanceSymbol } from '../../http/binanceSocket'
 
 type Props = {}
 

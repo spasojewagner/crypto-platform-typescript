@@ -1,6 +1,7 @@
 // src/middleware/auth.ts
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
+import { jwtSecret } from "../config/jwt";
 
 // extended Request
 export interface AuthRequest extends Request {
@@ -8,9 +9,8 @@ export interface AuthRequest extends Request {
 }
 
 const COOKIE_NAME = "jwt";
-const SECRET = process.env.JWT_SECRET || "tajna-koja-bi-trebala-biti-u-env-fajlu";
 
-export const protectRoute = (req: AuthRequest, res: Response, next: NextFunction) => {
+export const protectRoute = (req: AuthRequest, res: Response, next: NextFunction): void => {
   try {
     // 1) probamo iz Authorization header-a
     let token: string | undefined;
@@ -25,15 +25,15 @@ export const protectRoute = (req: AuthRequest, res: Response, next: NextFunction
     }
 
     if (!token) {
-      return res.status(401).json({ error: "Pristup nije dozvoljen. Nedostaje token." });
+      res.status(401).json({ error: "Pristup nije dozvoljen. Nedostaje token." });
+      return;
     }
 
     // verifikacija
-    const decoded = jwt.verify(token, SECRET) as { id: string };
+    const decoded = jwt.verify(token, jwtSecret()) as { id: string };
     req.user = { id: decoded.id };
     next();
   } catch (err) {
-    console.error("Greška u autentifikaciji:", err);
-    return res.status(401).json({ error: "Pristup nije dozvoljen. Nevažeći token." });
+    res.status(401).json({ error: "Pristup nije dozvoljen. Nevažeći token." });
   }
 };

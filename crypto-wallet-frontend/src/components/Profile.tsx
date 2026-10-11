@@ -1,6 +1,6 @@
+import { AlertCircle, CheckCircle, Clock, Copy, Gift, Mail, RefreshCw, Shield, UserPlus, Users } from 'lucide-react';
 import React, { FC, useEffect, useState } from 'react';
 import { useAuthStore } from '../store/useAuthStore';
-import { Copy, Users, UserPlus, Gift, Mail, Shield, CheckCircle, AlertCircle, Clock, RefreshCw } from 'lucide-react';
 
 const tabs = ['General', 'Invitations', 'Crypto Addresses', 'Preferences', 'Close account'];
 
@@ -13,8 +13,6 @@ export const Profile: FC = () => {
     invitationStats,
     isLoadingInvitationStats,
     getInvitationStats,
-    updateProfile,
-    isUpdatingProfile
   } = useAuthStore();
 
   useEffect(() => {

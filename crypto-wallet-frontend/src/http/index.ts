@@ -1,21 +1,22 @@
-import Axios from 'axios'
+import Axios from 'axios';
+import moment from 'moment';
 import {
-  ICoinDetails,
-  IFormattedMarketCoin,
-  IMarketChart,
-  IMarketCoin,
-} from '../interfaces'
-import moment, { now } from 'moment'
+    ICoinDetails,
+    IFormattedMarketCoin,
+    IMarketChart,
+    IMarketCoin,
+} from '../interfaces';
+import { API_URL } from './config';
 
 const axios = Axios.create({
-  baseURL: 'http://localhost:4000/api/coins',
+  baseURL: `${API_URL}/api/coins`,
 })
 
 
 
 //povezivanje za ostalo
 export const axiosInstance = axios.create({
-  baseURL: import.meta.env.MODE === "development" ? "http://localhost:4000/" : "/",
+  baseURL: `${API_URL}/`,
   withCredentials: true,
 });
 

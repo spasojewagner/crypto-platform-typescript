@@ -1,8 +1,8 @@
 import { ApexOptions } from 'apexcharts'
 
+import moment from 'moment'
 import ReactApexChart from 'react-apexcharts'
 import { COLORS } from '../../utils/constants'
-import moment from 'moment'
 import { customChartTooltip } from '../../utils/helpers'
 
 const options: ApexOptions = {

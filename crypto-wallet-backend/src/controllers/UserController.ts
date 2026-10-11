@@ -4,11 +4,21 @@ import User from "../models/userModel";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { sendVerificationEmail } from "../utils/emailService";
+import { jwtSecret } from "../config/jwt";
+import { randomInt } from "crypto";
 
 // Extend Express Request da bi imao user.id
 export interface AuthRequest extends Request {
   user?: { id: string };
 }
+
+// Fields that never leave the server. The verification code in particular must only reach the user by email.
+const PRIVATE_FIELDS = "-password -verificationCode -verificationCodeExpires";
+
+const toPublicUser = (doc: { toObject: () => Record<string, unknown> }) => {
+  const { password, verificationCode, verificationCodeExpires, ...rest } = doc.toObject();
+  return rest;
+};
 
 // REGISTER novog korisnika
 export const register: RequestHandler = async (req, res, next) => {
@@ -71,17 +81,18 @@ export const register: RequestHandler = async (req, res, next) => {
     // Generiši token
     const token = jwt.sign(
       { id: newUser._id },
-      process.env.JWT_SECRET || "tajna-koja-bi-trebala-biti-u-env-fajlu",
+      jwtSecret(),
       { expiresIn: "30d" }
     );
 
-    const { password: _, ...userWithoutPassword } = newUser.toObject();
+    const userWithoutPassword = toPublicUser(newUser);
 
     // Postavi JWT u HttpOnly cookie
     res.cookie("jwt", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "none",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      path: "/",
       maxAge: 1000 * 60 * 60 * 24 * 7, // 7 dana
     });
 
@@ -120,11 +131,11 @@ export const login: RequestHandler = async (req, res, next) => {
     // Generiši token
     const token = jwt.sign(
       { id: user._id },
-      process.env.JWT_SECRET || "tajna-koja-bi-trebala-biti-u-env-fajlu",
+      jwtSecret(),
       { expiresIn: "30d" }
     );
 
-    const { password: _, ...userWithoutPassword } = user.toObject();
+    const userWithoutPassword = toPublicUser(user);
 
     // Postavi JWT u HttpOnly cookie
     res.cookie("jwt", token, {
@@ -184,21 +195,29 @@ export const updateProfile: RequestHandler = async (req: AuthRequest, res, next)
       }
     }
 
-    const updateData: { fullName?: string; email?: string; profilePic?: string } = {};
+    const current = await User.findById(userId).select("email");
+    if (!current) {
+      res.status(404).json({ error: "Korisnik nije pronađen" });
+      return;
+    }
+
+    const updateData: { fullName?: string; email?: string; profilePic?: string; isEmailVerified?: boolean } = {};
     if (fullName) updateData.fullName = fullName;
-    if (email) updateData.email = email;
+    if (email && email !== current.email) {
+      // A new address has to be verified again.
+      updateData.email = email;
+      updateData.isEmailVerified = false;
+    }
     if (profilePic) updateData.profilePic = profilePic;
 
-    const updatedUser = await User
-      .findByIdAndUpdate(userId, updateData, { new: true })
-      .select("-password");
+    const updatedUser = await User.findByIdAndUpdate(userId, updateData, { new: true });
 
     if (!updatedUser) {
       res.status(404).json({ error: "Korisnik nije pronađen" });
       return;
     }
 
-    res.status(200).json({ user: updatedUser, message: "Profil je uspješno ažuriran" });
+    res.status(200).json({ user: toPublicUser(updatedUser), message: "Profil je uspješno ažuriran" });
     return;
   } catch (error) {
     next(error);
@@ -214,7 +233,7 @@ export const checkAuth: RequestHandler = async (req: AuthRequest, res, next) => 
       return;
     }
 
-    const user = await User.findById(userId).select("-password");
+    const user = await User.findById(userId).select(PRIVATE_FIELDS);
     if (!user) {
       res.status(404).json({ error: "Korisnik nije pronađen" });
       return;
@@ -258,61 +277,29 @@ export const getInvitationStats: RequestHandler = async (req: AuthRequest, res, 
   }
 };
 
-// SVI korisnici
-export const getAllUsers: RequestHandler = async (_req, res, next) => {
-  try {
-    const users = await User.find().select("-password");
-    res.status(200).json({ users });
-    return;
-  } catch (error) {
-    next(error);
-  }
-};
-
-// KORISNIK po ID-u
-export const getUserById: RequestHandler = async (req, res, next) => {
-  try {
-    const { userId } = req.params;
-    const user = await User.findById(userId).select("-password");
-    if (!user) {
-      res.status(404).json({ error: "Korisnik nije pronađen" });
-      return;
-    }
-
-    res.status(200).json({ user });
-    return;
-  } catch (error) {
-    next(error);
-  }
-};
 //verifikacija
 // Funkcija za generiranje 6-cifrenog koda
 const generateVerificationCode = (): string => {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+  return randomInt(100000, 1000000).toString(); // cryptographically secure, always 6 digits
 };
 
 // POŠALJI VERIFIKACIONI KOD
 export const sendVerificationCode: RequestHandler = async (req: AuthRequest, res, next) => {
   try {
-    console.log('📧 Starting verification code send process...');
     
     const userId = req.user?.id;
     if (!userId) {
-      console.log('❌ No user ID found in request');
       res.status(401).json({ error: "Niste autentifikovani" });
       return;
     }
 
-    console.log('👤 Finding user with ID:', userId);
     const user = await User.findById(userId);
     if (!user) {
-      console.log('❌ User not found for ID:', userId);
       res.status(404).json({ error: "Korisnik nije pronađen" });
       return;
     }
 
     if (user.isEmailVerified) {
-      console.log('✅ Email already verified for user:', user.email);
       res.status(400).json({ error: "Email je već verifikovan" });
       return;
     }
@@ -320,7 +307,6 @@ export const sendVerificationCode: RequestHandler = async (req: AuthRequest, res
     // Check if there's an active code (less than 2 minutes old)
     if (user.verificationCodeExpires && new Date() < user.verificationCodeExpires) {
       const timeLeft = Math.ceil((user.verificationCodeExpires.getTime() - new Date().getTime()) / 1000);
-      console.log('⏰ Active verification code still valid for', timeLeft, 'seconds');
       res.status(400).json({ 
         error: `Verifikacioni kod je već poslat. Pokušajte ponovo za ${timeLeft} sekundi.`,
         timeLeft 
@@ -332,22 +318,17 @@ export const sendVerificationCode: RequestHandler = async (req: AuthRequest, res
     const verificationCode = generateVerificationCode();
     const expiresAt = new Date(Date.now() + 2 * 60 * 1000); // 2 minuta
 
-    console.log('🔢 Generated verification code:', verificationCode);
-    console.log('⏰ Code expires at:', expiresAt);
 
     // Sačuvaj kod u bazi
     user.verificationCode = verificationCode;
     user.verificationCodeExpires = expiresAt;
     await user.save();
 
-    console.log('💾 Verification code saved to database');
 
     // Pošalji email
     try {
-      console.log('📤 Attempting to send email to:', user.email);
       await sendVerificationEmail(user.email, verificationCode, user.fullName);
       
-      console.log('✅ Verification email sent successfully');
       res.status(200).json({ 
         message: "Verifikacioni kod je poslat na vaš email",
         expiresIn: 120 // 2 minuta u sekundama
@@ -377,46 +358,38 @@ export const sendVerificationCode: RequestHandler = async (req: AuthRequest, res
 // VERIFIKUJ EMAIL KOD (Enhanced with better error handling)
 export const verifyEmail: RequestHandler = async (req: AuthRequest, res, next) => {
   try {
-    console.log('🔍 Starting email verification process...');
     
     const userId = req.user?.id;
     const { code } = req.body;
 
     if (!userId) {
-      console.log('❌ No user ID found in request');
       res.status(401).json({ error: "Niste autentifikovani" });
       return;
     }
 
     if (!code) {
-      console.log('❌ No verification code provided');
       res.status(400).json({ error: "Verifikacioni kod je obavezan" });
       return;
     }
 
-    console.log('👤 Finding user with ID:', userId);
     const user = await User.findById(userId);
     if (!user) {
-      console.log('❌ User not found for ID:', userId);
       res.status(404).json({ error: "Korisnik nije pronađen" });
       return;
     }
 
     if (user.isEmailVerified) {
-      console.log('✅ Email already verified for user:', user.email);
       res.status(400).json({ error: "Email je već verifikovan" });
       return;
     }
 
     if (!user.verificationCode || !user.verificationCodeExpires) {
-      console.log('❌ No verification code found for user');
       res.status(400).json({ error: "Verifikacioni kod nije pronađen. Molimo zatražite novi kod." });
       return;
     }
 
     // Provjeri da li je kod istekao
     if (new Date() > user.verificationCodeExpires) {
-      console.log('⏰ Verification code expired');
       // Očisti istekli kod
       user.verificationCode = "";
       user.verificationCodeExpires = null;
@@ -429,12 +402,10 @@ export const verifyEmail: RequestHandler = async (req: AuthRequest, res, next) =
     // Provjeri da li se kod slaže
     const providedCode = code.trim();
     if (user.verificationCode !== providedCode) {
-      console.log('❌ Invalid verification code provided:', providedCode, 'Expected:', user.verificationCode);
       res.status(400).json({ error: "Nevažeći verifikacioni kod" });
       return;
     }
 
-    console.log('✅ Verification code is valid, updating user...');
 
     // Verifikuj korisnika
     user.isEmailVerified = true;
@@ -442,9 +413,8 @@ export const verifyEmail: RequestHandler = async (req: AuthRequest, res, next) =
     user.verificationCodeExpires = null;
     await user.save();
 
-    const { password: _, ...userWithoutPassword } = user.toObject();
+    const userWithoutPassword = toPublicUser(user);
 
-    console.log('✅ Email verification completed successfully');
     res.status(200).json({ 
       message: "Email je uspješno verifikovan!",
       user: userWithoutPassword

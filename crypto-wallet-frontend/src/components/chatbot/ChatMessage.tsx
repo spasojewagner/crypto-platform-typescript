@@ -1,5 +1,4 @@
 import React from 'react';
-import ChatBotIcon from './ChatBotIcon';
 import { ChatMessageProps } from './ChatBot';
 
 const ChatMessage: React.FC<ChatMessageProps> = ({ chat }) => {

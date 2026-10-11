@@ -1,7 +1,6 @@
 import React from 'react';
+import { FaHeart, FaSearch } from "react-icons/fa";
 import { IoShieldCheckmark } from "react-icons/io5";
-import { FaSearch } from "react-icons/fa";
-import { FaHeart } from "react-icons/fa";
 interface Service {
   id: number;
   title: string;

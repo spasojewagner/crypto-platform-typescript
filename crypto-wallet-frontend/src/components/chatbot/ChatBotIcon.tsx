@@ -1,5 +1,4 @@
 // components/ChatBotIcon.tsx
-import React from 'react'
 
 export default function ChatBotIcon() {
   return (

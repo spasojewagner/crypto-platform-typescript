@@ -1,10 +1,8 @@
-import { FaUserCircle, FaWallet, FaHome } from "react-icons/fa";
-import { IoLogOut, IoBarChart } from "react-icons/io5";
-import { MdDashboard } from "react-icons/md";
+import { FaHome, FaUserCircle, FaWallet } from "react-icons/fa";
+import { IoBarChart, IoLogOut } from "react-icons/io5";
 import logo from '../assets/images/logo2.png';
 
 import { useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
 import { useAuthStore } from '../store/useAuthStore';
 
 export default function NavBar() {

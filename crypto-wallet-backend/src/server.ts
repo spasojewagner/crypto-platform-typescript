@@ -9,6 +9,8 @@ import WebSocket from 'ws';
 import dotenv from 'dotenv';
 import connectDB from './config/dataBase';
 import authRoutes from './routes/userRoutes';
+import chatRoutes from './routes/chatRoutes';
+import newsRoutes from './routes/newsRoutes';
 import cookieParser from 'cookie-parser';
 
 
@@ -23,7 +25,7 @@ app.use(cors({
   methods: ["GET","POST","PUT","OPTIONS","DELETE"]
 }));
 
-app.use(express.json());  // ako planiraš da primaš JSON body
+app.use(express.json({ limit: '100kb' }));
 
 const httpServer = http.createServer(app);
 const io = new IOServer(httpServer, {
@@ -39,6 +41,8 @@ const io = new IOServer(httpServer, {
 
 //-----Routes------
 app.use('/api/auth', authRoutes);
+app.use('/api/chat', chatRoutes);
+app.use('/api/news', newsRoutes);
 
 // ----- 3) COINGECKO PROXY + CACHE + RATE LIMIT -----
 const cache = new NodeCache({ stdTTL: 60 });

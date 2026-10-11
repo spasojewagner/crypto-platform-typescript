@@ -1,5 +1,4 @@
-import React from 'react';
-import { Shield, Users, Zap, Globe, Lock, TrendingUp, AlertTriangle, FileText } from 'lucide-react';
+import { AlertTriangle, FileText, Globe, Lock, Shield, TrendingUp, Users, Zap } from 'lucide-react';
 
 const TeamsAndServices = () => {
   const services = [

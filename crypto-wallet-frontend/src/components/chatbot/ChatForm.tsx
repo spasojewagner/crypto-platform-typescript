@@ -1,5 +1,5 @@
 // components/ChatForm.tsx
-import React, { useRef, FormEvent, useState } from 'react';
+import React, { FormEvent, useRef, useState } from 'react';
 import { ChatFormProps } from './ChatBot';
 
 const ChatForm: React.FC<ChatFormProps> = ({

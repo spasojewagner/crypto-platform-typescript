@@ -1,10 +1,10 @@
-import  { useEffect, useState } from 'react';
 import axios from 'axios';
+import { useEffect, useState } from 'react';
 import animatedlogo from '../assets/images/logoapp.gif';
 // import { useNavigate } from 'react-router-dom';
-import ServicesSection from './ServicesSection';
 import NewsSection from './news/NewsSection ';
 import PlatformIntroduction from './PlatformIntroduction ';
+import ServicesSection from './ServicesSection';
 import PlatformFeatures from './teams-and-services/PlatformFeatures';
 
 // Типска дефиниција за једну кованицу

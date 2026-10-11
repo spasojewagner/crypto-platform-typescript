@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 import useMarketCoins from '../queries/useMarketCoins'
 
-import MarketCurrencyCard from './MarketCurrencyCard'
 import toast from 'react-hot-toast'
+import MarketCurrencyCard from './MarketCurrencyCard'
 
 type Props = {}
 

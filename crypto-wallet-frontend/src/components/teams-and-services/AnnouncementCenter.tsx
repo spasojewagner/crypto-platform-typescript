@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, ArrowLeft } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 const AnnouncementCenter = () => {
   return (
