@@ -43,6 +43,13 @@ export async function fetchCandles(coin: string, interval: Interval, limit = 500
   }))
 }
 
+/** Open, last, high, low and volume of the last 24 hours. One unknown coin fails the whole request. */
+export const fetchDay = (coins: string[]) =>
+  get<Record<'symbol' | 'openPrice' | 'lastPrice' | 'highPrice' | 'lowPrice' | 'quoteVolume', string>[]>('/ticker/24hr', {
+    symbols: JSON.stringify(coins.map((coin) => `${coin}USDT`)),
+    type: 'MINI',
+  })
+
 export const fetchBook = async (coin: string, limit: number) =>
   parseBook(await get<RawBook>('/depth', { symbol: `${coin}USDT`, limit }))
 

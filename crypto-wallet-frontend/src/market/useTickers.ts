@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { fetchDay } from './api'
 import { coins } from './coins'
 import { subscribe } from './stream'
 
@@ -24,6 +25,18 @@ export function useBreadth() {
 }
 
 export function startTickers(): () => void {
+  // The stream only speaks when a price changes, and a quiet coin can take a minute. If this fails, the stream
+  // still fills every row in time.
+  fetchDay(coins.map((c) => c.id))
+    .then((rows) => {
+      const first = rows.map((r) => [
+        r.symbol.replace(/USDT$/, ''),
+        { price: +r.lastPrice, open: +r.openPrice, high: +r.highPrice, low: +r.lowPrice, volume: +r.quoteVolume },
+      ])
+      useTickers.setState((current) => ({ ...Object.fromEntries(first), ...current }))
+    })
+    .catch(() => {})
+
   let fresh: Record<string, Ticker> = {}
   const stops = coins.map(({ id }) =>
     subscribe<Record<'c' | 'o' | 'h' | 'l' | 'q', string>>(`${id.toLowerCase()}usdt@miniTicker`, (t) => {

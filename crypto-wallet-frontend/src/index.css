@@ -44,6 +44,11 @@
     text-wrap: balance;
   }
 
+  p,
+  dd {
+    text-wrap: pretty;
+  }
+
   button:not(:disabled),
   select {
     cursor: pointer;
