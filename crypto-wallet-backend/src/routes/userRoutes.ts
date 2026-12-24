@@ -22,7 +22,7 @@ const authLimiter = rateLimit({
   limit: 20,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
-  message: { error: 'Previše pokušaja, pokušajte ponovo za 15 minuta.' },
+  message: { error: 'Too many attempts. Try again in 15 minutes.' },
 });
 
 // Authentication routes
@@ -35,7 +35,7 @@ router.get("/check", protectRoute, checkAuth);
 // Invitation routes
 router.get("/invitation-stats", protectRoute, getInvitationStats);
 
-//verifikacija  routes
+// Email verification routes
 router.post("/send-verification", authLimiter, protectRoute, sendVerificationCode);
 router.post("/verify-email", authLimiter, protectRoute, verifyEmail);
 router.get("/verification-status", protectRoute, getVerificationStatus);

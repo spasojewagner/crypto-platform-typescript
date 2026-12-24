@@ -14,13 +14,13 @@ const userSchema = new mongoose.Schema(
     password: {
       type: String,
       required: true,
-      minlength: 6,
+      minlength: 8,
     },
     profilePic: {
       type: String,
       default: "",
     },
-    // Email verifikacija
+    // Email verification
     isEmailVerified: {
       type: Boolean,
       default: false,
@@ -33,7 +33,7 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: undefined,
     },
-    // Invitation sistem
+    // Invitations
     invitationUsed: {
       type: String,
       default: "",

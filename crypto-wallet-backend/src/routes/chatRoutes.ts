@@ -12,8 +12,8 @@ const MAX_MESSAGES = 30;
 const MAX_CHARS = 2000;
 
 const SYSTEM_PROMPT =
-  'You are the support assistant of a crypto market dashboard. Answer questions about the app, ' +
-  'crypto concepts and market data in a short, friendly way. Do not give personal investment advice.';
+  'You are the assistant of RAVEN, a paper trading app that uses live Binance prices and virtual money. ' +
+  'Answer questions about trading and crypto concepts in a short, friendly way. Do not give personal investment advice.';
 
 type ChatMessage = { role: 'user' | 'model'; text: string };
 
@@ -34,19 +34,19 @@ const limiter = rateLimit({
   keyGenerator: (req) => (req as AuthRequest).user?.id ?? 'anonymous',
   standardHeaders: 'draft-7',
   legacyHeaders: false,
-  message: { error: 'Previše poruka, pokušajte ponovo za minut.' },
+  message: { error: 'Too many messages. Try again in a minute.' },
 });
 
 router.post('/', protectRoute, limiter, async (req: AuthRequest, res: Response) => {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    res.status(503).json({ error: 'Chatbot nije podešen na serveru (GEMINI_API_KEY).' });
+    res.status(503).json({ error: 'The assistant isn’t set up on this server.' });
     return;
   }
 
   const messages = parseMessages(req.body);
   if (!messages) {
-    res.status(400).json({ error: `Pošaljite od 1 do ${MAX_MESSAGES} poruka, najviše ${MAX_CHARS} znakova svaka.` });
+    res.status(400).json({ error: `Send 1 to ${MAX_MESSAGES} messages of at most ${MAX_CHARS} characters each.` });
     return;
   }
 
@@ -66,14 +66,14 @@ router.post('/', protectRoute, limiter, async (req: AuthRequest, res: Response) 
       .join('')
       .trim();
     if (!text) {
-      res.status(502).json({ error: 'Chatbot nije vratio odgovor.' });
+      res.status(502).json({ error: 'The assistant had no answer. Try asking another way.' });
       return;
     }
     res.json({ text });
   } catch (err) {
     const status = axios.isAxiosError(err) ? err.response?.status : undefined;
     console.error('Gemini request failed with status', status ?? 'unknown');
-    res.status(status === 429 ? 429 : 502).json({ error: 'Chatbot trenutno nije dostupan.' });
+    res.status(status === 429 ? 429 : 502).json({ error: 'The assistant isn’t available right now. Try again later.' });
   }
 });
 
