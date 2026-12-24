@@ -1,48 +1,55 @@
-# Crypto Market Dashboard
+# RAVEN
 
 [![CI](https://github.com/spasojewagner/crypto-platform-typescript/actions/workflows/ci.yml/badge.svg)](https://github.com/spasojewagner/crypto-platform-typescript/actions/workflows/ci.yml)
 
-A crypto market dashboard with live prices. Signed-in users follow the top coins, open a coin's chart and details, and ask an AI support assistant. Accounts have email verification and invitation codes.
+Paper trading on the live crypto market. RAVEN streams Binance prices for 25 coins, fills your orders from the real order book and starts you with 10,000 virtual dollars. No account needed.
 
-**Stack:** React 19, TypeScript, Vite, Tailwind CSS, Zustand, TanStack Query, ApexCharts, Recharts · Node.js, Express 5, Socket.IO, MongoDB with Mongoose · JWT in httpOnly cookies
+**Try it: [raven-markets.vercel.app](https://raven-markets.vercel.app)**
 
-## Features
+![The trading desk](docs/trade.jpg)
 
-- **Live prices.** The server keeps one Binance trade stream per coin and pushes every price to the browser over Socket.IO (`price_update_<coinId>`). If Binance is unreachable it falls back to CoinGecko every 10 seconds.
-- **Market data.** Top coins by market cap with 7-day sparklines, coin details and price charts. CoinGecko is called by the server, never the browser, with a 60-second cache and a cool-down when CoinGecko rate-limits.
-- **Accounts.** Sign-up and sign-in with a JWT in an httpOnly cookie, profile editing, email verification with a 6-digit code sent by email (valid for 2 minutes), and personal invitation codes with a count of invited users.
-- **AI support assistant.** A chat page backed by Google Gemini. The browser talks to this API, which holds the key and limits each user to 20 messages a minute.
-- **News.** Crypto headlines from newsdata.io on the home page, fetched and cached by the server.
-- **Dashboard pages.** Markets overview, trade view with charts, analytics, community, and a demo wallet with a buy/sell panel (UI only, no real transactions).
+**Web app:** React 19, TypeScript, Vite, Tailwind CSS 4, Zustand, TanStack Query, Lightweight Charts, Vitest
+**Server (optional):** Node.js, Express 5, MongoDB with Mongoose, JWT in httpOnly cookies, Google Gemini
 
-## Security
+## How it works
 
-- Passwords are hashed with bcrypt. Password, verification code and its expiry are never sent to the browser.
-- Sign-in, sign-up and verification emails are rate limited.
-- Changing your email sets the account back to unverified.
-- API keys for Gemini and newsdata.io live only in the server's `.env`.
-- `JWT_SECRET` is required in production.
+- **One socket.** Every component subscribes through [`market/stream.ts`](crypto-wallet-frontend/src/market/stream.ts), which shares a single WebSocket, batches subscriptions to stay under Binance's message limit and reconnects with a growing delay. The data comes from Binance's public market data service, which needs no key and also answers visitors from the US.
+- **Market orders walk the book.** RAVEN takes a fresh copy of the order book and fills level by level, so a bigger order gets a worse average price. The ticket shows the average price and the slippage before you buy.
+- **Limit orders wait.** They hold their money until the price is reached. The part that can trade right away does. If the tab was closed, RAVEN goes through the candles it missed and fills the orders that would have been filled.
+- **The rules are pure functions.** Balances, fees, average cost and fills live in [`paper/engine.ts`](crypto-wallet-frontend/src/paper/engine.ts) and are covered by tests.
+- **The wallet stays in the browser.** It is kept in local storage and stays in step across tabs.
+- **The raven is a gauge.** Its left eye is a moon that fills as more coins rise, its right eye glints with every new Bitcoin price.
+
+The optional server adds accounts: sign-up and sign-in, email verification with a six-digit code, invitation codes, and an assistant backed by Gemini. The public demo runs without it.
 
 ## Running it locally
 
-You need Node.js 20+ and MongoDB, either local or Atlas.
+You need Node.js 20 or newer. The web app is enough on its own:
 
 ```bash
-# API and price stream (http://localhost:4000)
-cd crypto-wallet-backend
-cp .env.example .env        # MONGO_URI, JWT_SECRET; EMAIL_*, GEMINI_API_KEY, NEWSDATA_API_KEY are optional
+cd crypto-wallet-frontend
 npm install
-npm run dev
-
-# Web app (http://localhost:5173)
-cd ../crypto-wallet-frontend
-npm install
-npm run dev
+npm run dev      # http://localhost:5173
+npm test
 ```
 
-- **Email codes** are sent from a Gmail account. `EMAIL_PASS` is a Gmail [app password](https://support.google.com/accounts/answer/185833), not the account password.
-- **Without `GEMINI_API_KEY`**, the chatbot answers that it isn't configured. **Without `NEWSDATA_API_KEY`**, the news block shows an error. Everything else works.
-- **If the API runs somewhere other than `localhost:4000`**, set `VITE_API_URL` in `crypto-wallet-frontend/.env`.
+For accounts and the assistant, start the server as well. It needs MongoDB.
+
+```bash
+cd crypto-wallet-backend
+cp .env.example .env    # MONGO_URI and JWT_SECRET; EMAIL_* and GEMINI_API_KEY are optional
+npm install
+npm run dev             # http://localhost:4000
+```
+
+In production, build the web app with `VITE_API_URL` pointing to the server. Without it the account pages are left out.
+
+## Security
+
+- Passwords are hashed with bcrypt, and verification codes only ever leave the server by email.
+- Sign-in, sign-up and verification are rate limited, and so is the assistant.
+- Objects in request bodies can't act as MongoDB operators.
+- The Gemini key stays on the server. `JWT_SECRET` is required in production.
 
 ## API
 
@@ -51,25 +58,7 @@ npm run dev
 | `POST /api/auth/register`, `/login`, `/logout` | session cookie |
 | `GET /api/auth/check`, `PUT /api/auth/update-profile` | current user |
 | `POST /api/auth/send-verification`, `/verify-email`, `GET /api/auth/verification-status` | email verification |
-| `GET /api/auth/invitation-stats` | invitation code and invited users |
-| `GET /api/coins/markets`, `/api/coins/:id`, `/api/coins/:id/market_chart` | CoinGecko proxy with cache |
-| `POST /api/chat` | AI assistant (signed in) |
-| `GET /api/news` | headlines (cached for 15 minutes) |
+| `GET /api/auth/invitation-stats` | invitation code and who used it |
+| `POST /api/chat` | assistant, signed in |
 
-Socket.IO: the client emits `subscribe` / `unsubscribe` with a coin id and receives `price_update_<coinId>` with `{ price, timestamp }`.
-
-## Project structure
-
-```
-crypto-wallet-backend/
-  src/server.ts            Express app, CoinGecko proxy, Socket.IO and the Binance stream
-  src/routes/              auth, chat (Gemini), news
-  src/controllers/         accounts, verification, invitations
-  src/utils/emailService.ts
-crypto-wallet-frontend/
-  src/components/          pages: welcome, auth, markets, trade, analytics, chatbot, profile
-  src/http/                API client and socket
-  src/store/               Zustand stores
-```
-
-GitHub Actions type-checks and builds both apps on every push.
+RAVEN is for practice. It isn't an exchange, no real money moves and nothing in it is investment advice. Coin icons are from [cryptocurrency-icons](https://github.com/spothq/cryptocurrency-icons) (CC0).

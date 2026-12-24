@@ -1,43 +1,121 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+@import '@fontsource-variable/mona-sans/wdth.css';
 
-@keyframes blob {
-    0%, 100%   { transform: translate(0,0) scale(1); }
-    33%        { transform: translate(30px,-50px) scale(1.1); }
-    66%        { transform: translate(-20px,20px) scale(0.9); }
+@theme {
+  --font-sans: 'Mona Sans Variable', system-ui, sans-serif;
+
+  --color-*: initial;
+  --color-moonlight: #a9bbe6; /* the ground everything stands on */
+  --color-raven: #0e0d15; /* panels, and text on the ground */
+  --color-wing: #1b1925; /* controls inside panels */
+  --color-quill: #302d40; /* lines inside panels */
+  --color-moon: #f0f1fa; /* text inside panels */
+  --color-mist: #a9a8bf; /* quieter text inside panels */
+  --color-star: #f9c57b; /* the one accent */
+  --color-rise: #5fd0b1;
+  --color-fall: #ff8a7c;
+
+  /* Panels are round-panel, every control inside them is round-control. */
+  --radius-*: initial;
+  --radius-panel: 14px;
+  --radius-control: 8px;
+}
+
+@layer base {
+  html {
+    background: var(--color-moonlight);
+    color: var(--color-raven);
+    scroll-behavior: smooth;
+    scroll-padding-top: 1.5rem;
   }
-  
-  .animate-blob {
-    animation: blob 8s infinite;
+
+  body {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
   }
-  
-  .animation-delay-2000 {
-    animation-delay: 2s;
+
+  h1,
+  h2 {
+    font-stretch: 122%;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1;
+    text-wrap: balance;
   }
-  
-     @keyframes slideInFromLeft {
-          0% {
-            transform: translateX(-100%);
-            opacity: 0;
-          }
-          100% {
-            transform: translateX(0);
-            opacity: 1;
-          }
-        }
-        
-        @keyframes appear {
-          0% {
-            opacity: 0;
-            transform: translateY(20px);
-          }
-          100% {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        @layer utilities {
-  input:-webkit-autofill {
-    box-shadow: 0 0 0 1000px #1e1e2f inset !important;
-    -webkit-text-fill-color: white !important;
+
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  table,
+  dd {
+    font-variant-numeric: tabular-nums;
+  }
+
+  th {
+    font-weight: 450;
+  }
+}
+
+@utility wide {
+  font-stretch: 122%;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+@utility panel {
+  border-radius: var(--radius-panel);
+  background: var(--color-raven);
+  color: var(--color-moon);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .glint {
+    animation: glint 0.7s ease-out;
+  }
+
+  .risen {
+    animation: risen 0.9s ease-out;
+  }
+
+  .fallen {
+    animation: fallen 0.9s ease-out;
+  }
+}
+
+@keyframes glint {
+  35% {
+    transform: scale(1.16) rotate(6deg);
+  }
+}
+
+@keyframes risen {
+  from {
+    color: var(--color-rise);
+  }
+}
+
+@keyframes fallen {
+  from {
+    color: var(--color-fall);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
   }
 }
