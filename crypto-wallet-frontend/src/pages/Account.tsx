@@ -3,17 +3,15 @@ import { type FormEvent, type InputHTMLAttributes, type ReactNode, useState } fr
 import { Link } from 'react-router-dom'
 import { api } from '../account/api'
 import { saveProfile, signIn, signOut, signUp, type User, useAccount, verifyEmail } from '../account/useAccount'
-import { Footer } from '../components/Layout'
 
 export default function Account() {
   const user = useAccount((s) => s.user)
   return (
     <>
       <title>Account on RAVEN</title>
-      <div className="mx-auto grid max-w-3xl gap-2 px-2 pt-10 sm:px-8">
+      <div className="mx-auto grid max-w-3xl gap-2 px-2 pt-10 pb-20 sm:px-8">
         {user === undefined ? <p role="status">Checking your session</p> : user ? <Profile user={user} /> : <Entrance />}
       </div>
-      <Footer />
     </>
   )
 }
@@ -22,7 +20,7 @@ function Entrance() {
   const [isNew, setIsNew] = useState(false)
   return (
     <>
-      <h1 className="px-2 pb-8 text-5xl">{isNew ? 'Create an account' : 'Sign in'}</h1>
+      <h1 className="px-2 pb-8 sm:px-0 text-5xl">{isNew ? 'Create an account' : 'Sign in'}</h1>
       <div className="panel p-5 sm:p-8">
         {isNew ? (
           <Form action={signUp} submit="Create account">
@@ -42,7 +40,7 @@ function Entrance() {
           </Form>
         )}
       </div>
-      <p className="px-2 pt-4">
+      <p className="px-2 pt-4 sm:px-0">
         {isNew ? 'Already have an account?' : 'New here?'}{' '}
         <button onClick={() => setIsNew(!isNew)} className="font-semibold underline underline-offset-4">
           {isNew ? 'Sign in' : 'Create an account'}
@@ -55,7 +53,7 @@ function Entrance() {
 function Profile({ user }: { user: User }) {
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-4 px-2 pb-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 px-2 pb-8 sm:px-0">
         <h1 className="text-5xl">{user.fullName}</h1>
         <p className="flex gap-6 font-semibold">
           <Link to="/assistant" className="underline underline-offset-4">
@@ -154,7 +152,7 @@ function Form({ action, submit, done, children }: FormProps) {
     <form onSubmit={send} className="grid gap-5">
       {children}
       <div className="flex flex-wrap items-center gap-4">
-        <button disabled={busy} className="rounded-control bg-star px-5 py-3 font-semibold text-raven disabled:opacity-60">
+        <button disabled={busy} className="rounded-control bg-go px-5 py-3 font-semibold text-moon disabled:opacity-60">
           {submit}
         </button>
         <p role="status" className={note?.bad ? 'text-fall' : 'text-star'}>

@@ -5,7 +5,6 @@ import Chart from '../components/Chart'
 import Choice from '../components/Choice'
 import { CoinIcon } from '../components/Coin'
 import { Change, LivePrice } from '../components/Figures'
-import { Footer } from '../components/Layout'
 import OrderBook from '../components/OrderBook'
 import Orders from '../components/Orders'
 import Ticket from '../components/Ticket'
@@ -31,7 +30,7 @@ function Desk({ coin }: { coin: Coin }) {
     <>
       <title>{`${ticker ? `${price(coin, ticker.price)} ` : ''}${coin.id} on RAVEN`}</title>
       <h1 className="sr-only">Trade {coin.name}</h1>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-2 px-2 lg:h-[calc(100svh-4.5rem)] lg:min-h-[52rem] lg:grid-cols-[minmax(0,1fr)_17rem_18.5rem] lg:grid-rows-[auto_minmax(0,1fr)_12rem] lg:pb-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-2 p-2 lg:h-[calc(100svh-4.5rem)] lg:min-h-[52rem] lg:grid-cols-[minmax(0,1fr)_17rem_18.5rem] lg:grid-rows-[auto_minmax(0,1fr)_12rem]">
         <header className="panel flex flex-wrap items-center gap-x-9 gap-y-3 px-4 py-3 lg:col-span-3">
           <CoinPicker coin={coin} />
           {ticker && (
@@ -73,7 +72,6 @@ function Desk({ coin }: { coin: Coin }) {
           <Orders />
         </div>
       </div>
-      <Footer />
     </>
   )
 }
@@ -83,7 +81,7 @@ function CoinPicker({ coin }: { coin: Coin }) {
   return (
     <label className="relative flex items-center gap-3 rounded-control has-focus-visible:outline-2 has-focus-visible:outline-star">
       <CoinIcon coin={coin} className="size-9" />
-      <span className="wide text-xl">{coin.name}</span>
+      <span className="name text-xl">{coin.name}</span>
       <span className="text-mist">{coin.id}/USDT</span>
       <ChevronDown className="size-4 text-mist" aria-hidden />
       {/* The native list opens on top of the styled label */}

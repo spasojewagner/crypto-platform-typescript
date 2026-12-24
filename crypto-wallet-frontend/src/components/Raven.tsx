@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react'
+import { useId } from 'react'
 import { useBreadth, useTickers } from '../market/useTickers'
 import { beak, body, sheen } from './raven-shapes'
 
@@ -8,37 +8,23 @@ const STAR = 'M0-86C8-30 30-8 84 0C30 8 8 30 0 86C-8 30-30 8-84 0C-30-8-8-30 0-8
  * The raven watches the market. Its left eye is a moon that fills as more coins rise, its right eye glints
  * with every new Bitcoin price. Both stay shut until prices arrive.
  */
-export default function Raven({ className, live }: { className?: string; live?: boolean }) {
+export default function Raven({ className = '', live }: { className?: string; live?: boolean }) {
   const id = useId()
-  const feathers = useRef<SVGLinearGradientElement>(null)
   const breadth = useBreadth()
   const bitcoin = useTickers((t) => t.BTC?.price)
 
-  // Real raven feathers change colour with the angle you see them from.
-  useEffect(() => {
-    if (!live || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const turn = (e: PointerEvent) => {
-      const x = e.clientX / innerWidth - 0.5
-      const y = e.clientY / innerHeight - 0.5
-      feathers.current?.setAttribute('gradientTransform', `translate(${x * 0.5} ${y * 0.4})`)
-    }
-    window.addEventListener('pointermove', turn, { passive: true })
-    return () => window.removeEventListener('pointermove', turn)
-  }, [live])
-
   return (
-    <svg viewBox="0 0 1024 1024" className={className} aria-hidden="true">
+    <svg viewBox="-6 -6 1036 1036" className={`${live ? 'power-on' : ''} ${className}`} aria-hidden="true">
       <defs>
-        <linearGradient ref={feathers} id={id} x1="0.1" y1="0" x2="0.9" y2="1">
-          <stop offset="0" stopColor="#6a4fa8" />
-          <stop offset="0.35" stopColor="#3d4a9e" />
-          <stop offset="0.7" stopColor="#246a86" />
-          <stop offset="1" stopColor="#2a7f6c" />
+        <linearGradient id={`${id}-feathers`} x1="0.2" y1="0" x2="0.7" y2="1">
+          <stop offset="0" stopColor="#47474c" />
+          <stop offset="1" stopColor="#29292d" />
         </linearGradient>
       </defs>
-      <path d={body} className="fill-raven" />
-      <path d={sheen} fill={`url(#${id})`} />
-      <path d={beak} fill="#b9b4d6" />
+      {/* A thin rim of moonlight keeps the black bird apart from the night. */}
+      <path d={body} className="fill-raven stroke-moon/45" strokeWidth="5" strokeLinejoin="round" />
+      <path d={sheen} fill={`url(#${id}-feathers)`} />
+      <path d={beak} fill="#97979c" />
       {/* The brow hides the upper half of the moon, so its shadow only has to slide off the lower one. */}
       <g transform="translate(329 320) rotate(36.5)">
         <path d="M-63 0A63 63 0 0 0 63 0Z" className="fill-moon" />
@@ -53,9 +39,22 @@ export default function Raven({ className, live }: { className?: string; live?: 
         <path
           key={live ? bitcoin : undefined}
           d={STAR}
-          className={`fill-star ${!breadth ? 'scale-0' : live ? 'glint' : ''}`}
+          className={`fill-[#ffc56f] ${!breadth ? 'scale-0' : live ? 'glint' : ''}`}
         />
       </g>
+      {live && (
+        <>
+          <clipPath id={`${id}-bird`}>
+            <path d={body} />
+          </clipPath>
+          <pattern id={`${id}-lines`} width="100" height="150" patternUnits="userSpaceOnUse">
+            <rect width="100" height="60" className="fill-moon/15" />
+          </pattern>
+          <g clipPath={`url(#${id}-bird)`}>
+            <rect y="-200" width="1024" height="1424" fill={`url(#${id}-lines)`} className="scanlines opacity-0" />
+          </g>
+        </>
+      )}
     </svg>
   )
 }

@@ -5,15 +5,17 @@
   --font-sans: 'Mona Sans Variable', system-ui, sans-serif;
 
   --color-*: initial;
-  --color-moonlight: #a9bbe6; /* the ground everything stands on */
-  --color-raven: #0e0d15; /* panels, and text on the ground */
-  --color-wing: #1b1925; /* controls inside panels */
-  --color-quill: #302d40; /* lines inside panels */
-  --color-moon: #f0f1fa; /* text inside panels */
-  --color-mist: #a9a8bf; /* quieter text inside panels */
-  --color-star: #f9c57b; /* the one accent */
-  --color-rise: #5fd0b1;
-  --color-fall: #ff8a7c;
+  --color-raven: #08070d; /* the bird, the bar at the top, text on bright buttons */
+  --color-panel: #1e2939;
+  --color-wing: #2a3649; /* controls inside panels */
+  --color-quill: #3a475c; /* lines inside panels */
+  --color-moon: #ffffff;
+  --color-mist: #b3bccd; /* quieter text */
+  --color-star: #fdc700; /* the accent: chosen tabs, links */
+  --color-go: #155dfc; /* the main button */
+  --color-badge: #4f39f6;
+  --color-rise: #05df72;
+  --color-fall: #ff7276;
 
   /* Panels are round-panel, every control inside them is round-control. */
   --radius-*: initial;
@@ -23,25 +25,32 @@
 
 @layer base {
   html {
-    background: var(--color-moonlight);
-    color: var(--color-raven);
+    color-scheme: dark;
+    background: #24243e;
+    color: var(--color-moon);
     scroll-behavior: smooth;
     scroll-padding-top: 1.5rem;
   }
 
+  /* The night sky behind every page */
   body {
+    background: linear-gradient(to top right, #0f0c29, #302b63, #24243e) fixed;
     font-size: 0.9375rem;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Thin, with the words that matter in bold */
   h1,
   h2 {
-    font-stretch: 122%;
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    line-height: 1;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
     text-wrap: balance;
+  }
+
+  :is(h1, h2) strong {
+    font-weight: 650;
   }
 
   p,
@@ -69,19 +78,38 @@
   }
 }
 
-@utility wide {
-  font-stretch: 122%;
-  font-weight: 800;
-  letter-spacing: -0.015em;
+@utility name {
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 @utility panel {
   border-radius: var(--radius-panel);
-  background: var(--color-raven);
+  background: var(--color-panel);
   color: var(--color-moon);
 }
 
+/* Slow clouds of colour in the night sky */
+.cloud {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .cloud {
+    animation: drift 16s ease-in-out infinite;
+  }
+
+  /* The raven comes on like an old television: a dot, a line, a picture with its colours still apart. */
+  .power-on {
+    animation: power-on 1.5s linear both;
+  }
+
+  .power-on .scanlines {
+    animation: scanlines 1.9s linear both;
+  }
+
   .glint {
     animation: glint 0.7s ease-out;
   }
@@ -92,6 +120,58 @@
 
   .fallen {
     animation: fallen 0.9s ease-out;
+  }
+}
+
+@keyframes drift {
+  33% {
+    transform: translate(3rem, -5rem) scale(1.1);
+  }
+  66% {
+    transform: translate(-2rem, 2rem) scale(0.9);
+  }
+}
+
+@keyframes power-on {
+  0% {
+    transform: scale(0.012);
+    filter: brightness(8);
+  }
+  18% {
+    transform: scale(0.012, 0.03);
+    filter: brightness(8);
+  }
+  34% {
+    transform: scale(0.13, 0.5);
+    filter: brightness(2) drop-shadow(8px 0 rgb(255 0 90 / 0.8)) drop-shadow(-8px 0 rgb(0 220 255 / 0.8));
+  }
+  48% {
+    transform: scale(0.94, 0.76);
+    filter: brightness(1.7) drop-shadow(7px 0 rgb(255 0 90 / 0.7)) drop-shadow(-7px 0 rgb(0 220 255 / 0.7));
+  }
+  60% {
+    transform: scale(1.01, 0.97);
+    filter: brightness(1.5) drop-shadow(6px 0 rgb(255 0 90 / 0.6)) drop-shadow(-6px 0 rgb(0 220 255 / 0.6));
+  }
+  84% {
+    transform: none;
+    filter: brightness(1.3) drop-shadow(3px 0 rgb(255 0 90 / 0.45)) drop-shadow(-3px 0 rgb(0 220 255 / 0.45));
+  }
+  100% {
+    transform: none;
+    filter: brightness(1) drop-shadow(0 0 rgb(255 0 90 / 0)) drop-shadow(0 0 rgb(0 220 255 / 0));
+  }
+}
+
+@keyframes scanlines {
+  0%,
+  30% {
+    opacity: 1;
+    transform: translateY(-12%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(12%);
   }
 }
 

@@ -1,7 +1,6 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { CoinName } from '../components/Coin'
-import { Footer } from '../components/Layout'
 import Orders from '../components/Orders'
 import { amount, percent, price, signedUsd, toneOf, usd } from '../lib/format'
 import { coinById } from '../market/coins'
@@ -30,7 +29,7 @@ export default function Wallet() {
   return (
     <>
       <title>Wallet on RAVEN</title>
-      <div className="mx-auto grid max-w-[1400px] grid-cols-[minmax(0,1fr)] gap-2 px-2 sm:px-8">
+      <div className="mx-auto grid max-w-[1400px] grid-cols-[minmax(0,1fr)] gap-2 px-2 pb-20 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-6 px-2 pt-10 pb-10 sm:px-0">
           <div>
             <h1 className="text-[clamp(2.75rem,9vw,5.5rem)]">{usd(total)}</h1>
@@ -104,7 +103,6 @@ export default function Wallet() {
           <Orders />
         </div>
       </div>
-      <Footer />
     </>
   )
 }
